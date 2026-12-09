@@ -40,30 +40,20 @@
 
     /* ===== 项目一 · 恋爱粉专属主题 ===== */
     .card.love-pink {
-      --lp-bg: #FFF0F3;
-      --lp-border: #FFD6E4;
-      --lp-accent: #E89EB8;
-      --lp-text: #6B4C5A;
-      --lp-hover: #FFB3C9;
-      background: var(--lp-bg);
-      border-color: var(--lp-border);
-      color: var(--lp-text);
+      --lp-bg: #FFF0F3; --lp-border: #FFD6E4; --lp-accent: #E89EB8;
+      --lp-text: #6B4C5A; --lp-hover: #FFB3C9;
+      background: var(--lp-bg); border-color: var(--lp-border); color: var(--lp-text);
     }
-    .card.love-pink h3,
-    .card.love-pink a { color: var(--lp-accent); }
+    .card.love-pink h3, .card.love-pink a { color: var(--lp-accent); }
     .card.love-pink p { color: var(--lp-text); opacity: 1; }
     .card.love-pink .card-img { border: 2px solid var(--lp-border); }
     .card.love-pink .card-img:hover { outline: 3px solid var(--lp-hover); outline-offset: 2px; }
     .card.love-pink .lightbox { background: rgba(255, 240, 243, 0.96); }
     .card.love-pink .lightbox img { border: 4px solid var(--lp-border); }
-
     @media (prefers-color-scheme: dark) {
       .card.love-pink {
-        --lp-bg: #3D2B33;
-        --lp-border: #6B4C5A;
-        --lp-accent: #FFB3C9;
-        --lp-text: #FFE4EC;
-        --lp-hover: #E89EB8;
+        --lp-bg: #3D2B33; --lp-border: #6B4C5A; --lp-accent: #FFB3C9;
+        --lp-text: #FFE4EC; --lp-hover: #E89EB8;
       }
     }
 
@@ -75,7 +65,7 @@
     .lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 8px; }
     input[type="checkbox"]:checked + .lightbox { display: flex; }
 
-    /* ===== 更新提示横幅（WCAG 合规） ===== */
+    /* ===== 更新提示横幅 ===== */
     .update-banner {
       position: sticky; top: 0; z-index: 900;
       background: #FFF0F3; border-bottom: 2px solid #FFD6E4;
@@ -83,9 +73,7 @@
       animation: slideDown 0.3s ease-out;
     }
     @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-    @media (prefers-reduced-motion: reduce) {
-      .update-banner { animation: none; }
-    }
+    @media (prefers-reduced-motion: reduce) { .update-banner { animation: none; } }
     .update-banner-inner {
       max-width: 960px; margin: 0 auto; padding: 0.6rem 1.5rem;
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -93,12 +81,9 @@
     .update-banner a { color: #E89EB8; font-weight: 600; }
     .update-banner button {
       background: none; border: none; font-size: 1.3rem; cursor: pointer;
-      color: #6B4C5A; line-height: 1; padding: 0.2rem; min-width: 44px; min-height: 44px;
-      border-radius: 4px;
+      color: #6B4C5A; line-height: 1; padding: 0.2rem; min-width: 44px; min-height: 44px; border-radius: 4px;
     }
-    .update-banner button:focus-visible {
-      outline: 3px solid #E89EB8; outline-offset: 2px;
-    }
+    .update-banner button:focus-visible { outline: 3px solid #E89EB8; outline-offset: 2px; }
     @media (prefers-color-scheme: dark) {
       .update-banner { background: #3D2B33; border-color: #6B4C5A; color: #FFE4EC; }
       .update-banner a { color: #FFB3C9; }
@@ -106,26 +91,218 @@
       .update-banner button:focus-visible { outline-color: #FFB3C9; }
     }
 
-    /* ===== 反色光标跟随圆圈 ===== */
+    /* ==========================================================
+       ✨ iOS 27 Liquid Glass 光标跟随圆圈
+       - backdrop-filter 毛玻璃主体
+       - conic-gradient + mask 边缘色散折射
+       - 内高光 + 外投影模拟玻璃厚度
+       - 默认 = 透明折射（Clear Refraction）
+       ========================================================== */
     .cursor-follower {
       position: fixed;
-      width: 32px; height: 32px;
+      width: 38px; height: 38px;
       border-radius: 50%;
-      background: #fff;
       pointer-events: none;
-      mix-blend-mode: difference;
       z-index: 9999;
       transform: translate(-50%, -50%);
       will-change: left, top;
-      transition: opacity 0.2s;
+      transition: opacity 0.25s, width 0.3s cubic-bezier(.4,0,.2,1), height 0.3s cubic-bezier(.4,0,.2,1),
+                  background 0.4s ease, backdrop-filter 0.4s ease, -webkit-backdrop-filter 0.4s ease,
+                  border 0.4s ease, box-shadow 0.4s ease;
+
+      /* — 液态玻璃主体（透明折射模式） — */
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.25) 0%,
+        rgba(255,255,255,0.08) 40%,
+        rgba(255,255,255,0.05) 60%,
+        rgba(255,255,255,0.18) 100%
+      );
+      backdrop-filter: blur(4px) saturate(180%) brightness(1.06);
+      -webkit-backdrop-filter: blur(4px) saturate(180%) brightness(1.06);
+
+      /* — 玻璃边缘高光 & 暗化 — */
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow:
+        inset 0  1px  2px rgba(255,255,255,0.7),   /* 顶部内高光 */
+        inset 0 -1px  2px rgba(0,0,0,0.08),         /* 底部内暗化 */
+        0 2px 12px rgba(0,0,0,0.12),                /* 外投影 */
+        0 0 0 0.5px rgba(255,255,255,0.25);         /* 超细外亮边 */
     }
-    /* 触屏 / 无精确指针设备时自动隐藏 */
+
+    /* — 边缘色散折射（彩虹光晕环） — */
+    .cursor-follower::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0%,
+        rgba(255, 80, 80, 0.35) 8%,
+        rgba(255, 200, 50, 0.30) 16%,
+        rgba(80, 255, 80, 0.25) 24%,
+        rgba(50, 200, 255, 0.30) 32%,
+        rgba(80, 80, 255, 0.35) 40%,
+        rgba(200, 50, 255, 0.30) 48%,
+        transparent 56%
+      );
+      /* 只在边缘显示：用 radial mask 挖掉中心 */
+      mask: radial-gradient(circle,
+        transparent 52%, black 58%, black 72%, transparent 78%
+      );
+      -webkit-mask: radial-gradient(circle,
+        transparent 52%, black 58%, black 72%, transparent 78%
+      );
+      animation: refraction-spin 4s linear infinite;
+      opacity: 0.85;
+    }
+
+    /* — 内部焦散高光（模拟光线穿过玻璃后的聚光点） — */
+    .cursor-follower::after {
+      content: '';
+      position: absolute;
+      width: 60%; height: 35%;
+      top: 12%; left: 18%;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255,255,255,0.7) 0%,
+        rgba(255,255,255,0.0) 70%
+      );
+      filter: blur(1.5px);
+      animation: caustic-shift 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes refraction-spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes caustic-shift {
+      0%   { transform: translate(0, 0) scale(1);   opacity: 0.7; }
+      100% { transform: translate(5%, 10%) scale(1.1); opacity: 0.4; }
+    }
+
+    /* ==========================================================
+       ✨ 磨砂质感模式（Frosted Matte）—— 切换开关激活 .frosted
+       强模糊 + 泛白底色 + 柔和漫反射高光 + 颗粒噪点，弱色散
+       ========================================================== */
+    .cursor-follower.frosted {
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.45) 0%,
+        rgba(255,255,255,0.30) 55%,
+        rgba(255,255,255,0.38) 100%
+      );
+      backdrop-filter: blur(22px) saturate(125%) brightness(1.02);
+      -webkit-backdrop-filter: blur(22px) saturate(125%) brightness(1.02);
+      border: 1px solid rgba(255,255,255,0.32);
+      box-shadow:
+        inset 0  1px  1px rgba(255,255,255,0.55),
+        inset 0 -1px  1px rgba(0,0,0,0.04),
+        0 2px 10px rgba(0,0,0,0.10);
+    }
+    /* 磨砂下弱化色散环 */
+    .cursor-follower.frosted::before {
+      opacity: 0.22;
+      animation-duration: 9s;
+    }
+    /* 磨砂下把焦散高光换成颗粒噪点纹理 */
+    .cursor-follower.frosted::after {
+      width: 100%; height: 100%;
+      top: 0; left: 0;
+      border-radius: 50%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: cover;
+      filter: none;
+      opacity: 0.16;
+      animation: none;
+    }
+
+    /* ===== 液态玻璃质感切换开关 ===== */
+    .glass-switch {
+      position: fixed; right: 20px; bottom: 20px; z-index: 9990;
+      display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.7), 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .glass-switch button {
+      border: none; background: transparent; cursor: pointer;
+      font: inherit; font-size: 0.82rem; color: #4a3a42;
+      padding: 0.35rem 0.85rem; border-radius: 999px;
+      transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+    }
+    .glass-switch button[aria-pressed="true"] {
+      background: rgba(255,255,255,0.92); color: #E89EB8; font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.9);
+    }
+    .glass-switch button:focus-visible { outline: 3px solid #E89EB8; outline-offset: 2px; }
+    @media (prefers-color-scheme: dark) {
+      .glass-switch { background: rgba(61,43,51,0.65); border-color: rgba(255,255,255,0.22); }
+      .glass-switch button { color: #FFE4EC; }
+      .glass-switch button[aria-pressed="true"] { background: rgba(255,255,255,0.88); color: #6B4C5A; }
+    }
+    /* 触屏 / 无精确指针：光标与开关都隐藏（没有光标可切） */
     @media (hover: none), (pointer: coarse) {
-      .cursor-follower { display: none !important; }
+      .cursor-follower, .glass-switch { display: none !important; }
     }
-    /* 尊重减少动画偏好 */
     @media (prefers-reduced-motion: reduce) {
-      .cursor-follower { transition: none; }
+      .cursor-follower, .cursor-follower::before, .cursor-follower::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ==========================================================
+       ✨ 水波荡漾点击效果
+       ========================================================== */
+    .ripple-ring {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      animation: ripple-expand var(--dur, 0.8s) ease-out forwards;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      background: transparent;
+      box-shadow:
+        0 0 4px rgba(255,255,255,0.15),
+        inset 0 0 4px rgba(255,255,255,0.08);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .ripple-ring::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: conic-gradient(
+        from var(--angle, 0deg),
+        rgba(255,100,100,0.2),
+        rgba(100,255,200,0.2),
+        rgba(100,150,255,0.2),
+        rgba(255,100,255,0.2),
+        rgba(255,100,100,0.2)
+      ) border-box;
+      mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      -webkit-mask-composite: xor;
+      opacity: 0.6;
+    }
+    @keyframes ripple-expand {
+      0%   { width: 0; height: 0; opacity: 0.8; border-width: 2px; }
+      60%  { opacity: 0.3; }
+      100% { width: var(--size, 120px); height: var(--size, 120px); opacity: 0; border-width: 0.5px; }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .ripple-ring { display: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ripple-ring { animation: none !important; display: none !important; }
     }
 
     /* ===== 技能 & 联系 & 页脚 ===== */
@@ -138,17 +315,24 @@
       h1 { font-size: 2rem; }
       header { padding: 3rem 0 1.5rem; }
       section { padding: 2rem 0; }
+      .glass-switch { right: 12px; bottom: 12px; }
     }
   </style>
 </head>
 <body>
-  <!-- ✨ 反色光标跟随圆圈 -->
+  <!-- ✨ iOS 27 Liquid Glass 光标跟随圆圈 -->
   <div class="cursor-follower" aria-hidden="true"></div>
 
-  <!-- ✨ 更新提示横幅（非弹窗，WCAG 4.1.3 合规） -->
+  <!-- ✨ 液态玻璃质感切换开关 -->
+  <div class="glass-switch" role="group" aria-label="液态玻璃质感切换" id="glassSwitch">
+    <button type="button" data-mode="clear" aria-pressed="true">透明折射</button>
+    <button type="button" data-mode="frosted" aria-pressed="false">磨砂质感</button>
+  </div>
+
+  <!-- ✨ 更新提示横幅 -->
   <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
     <div class="update-banner-inner">
-      <span>🎉 网站已更新至 v1.2.1：新增反色光标跟随效果 · <a href="#changelog">查看更新日志</a></span>
+      <span>🎉 网站已更新至 v1.3.1：新增液态玻璃「透明折射 / 磨砂质感」切换 · <a href="#changelog">查看更新日志</a></span>
       <button id="dismiss-banner" type="button" aria-label="关闭更新提示">&times;</button>
     </div>
   </div>
@@ -225,12 +409,9 @@
     <section id="skills">
       <h2>技术栈</h2>
       <div class="skills">
-        <span class="skill">HTML5</span>
-        <span class="skill">CSS3</span>
-        <span class="skill">JavaScript</span>
-        <span class="skill">Python</span>
-        <span class="skill">Git</span>
-        <span class="skill">GitHub Pages</span>
+        <span class="skill">HTML5</span><span class="skill">CSS3</span>
+        <span class="skill">JavaScript</span><span class="skill">Python</span>
+        <span class="skill">Git</span><span class="skill">GitHub Pages</span>
       </div>
     </section>
 
@@ -243,9 +424,24 @@
       </div>
     </section>
 
-    <!-- 更新日志锚点（供横幅链接跳转） -->
     <section id="changelog">
       <h2>更新日志</h2>
+      <h3>[1.3.1] - 2026-12-10</h3>
+      <ul>
+        <li>✨ 新增液态玻璃质感切换开关：「透明折射」/「磨砂质感」</li>
+        <li>✨ 磨砂模式：强模糊 + 泛白底色 + 漫反射高光 + SVG 颗粒噪点</li>
+        <li>✨ 切换选择自动写入 localStorage，刷新后保持上次质感</li>
+        <li>♿ 开关支持键盘操作与 aria-pressed 状态；触屏设备自动隐藏</li>
+      </ul>
+      <h3>[1.3.0] - 2026-12-10</h3>
+      <ul>
+        <li>✨ 光标圆圈升级为 iOS 27 Liquid Glass 液态玻璃风格</li>
+        <li>✨ 玻璃主体：backdrop-filter 毛玻璃 + 内高光 + 外投影</li>
+        <li>✨ 边缘折射：conic-gradient 色散彩虹环 + 旋转动画</li>
+        <li>✨ 内部焦散：模拟光线穿透玻璃后的高光聚点</li>
+        <li>✨ 新增鼠标点击水波荡漾效果（3 圈涟漪 + 色散边缘）</li>
+        <li>♿ 触屏 / 减少动画偏好完全兼容</li>
+      </ul>
       <h3>[1.2.1] - 2026-12-07</h3>
       <ul>
         <li>✨ 新增反色光标跟随小圆圈（mix-blend-mode: difference）</li>
@@ -275,44 +471,119 @@
   <script>
     (function () {
       /* ===== 更新横幅逻辑 ===== */
-      var CURRENT_VERSION = '1.2.1';
+      var CURRENT_VERSION = '1.3.1';
       var STORAGE_KEY = 'donk_site_version';
       var banner = document.getElementById('update-banner');
       var dismissBtn = document.getElementById('dismiss-banner');
-
       if (localStorage.getItem(STORAGE_KEY) !== CURRENT_VERSION) {
         banner.hidden = false;
       }
-
       dismissBtn.addEventListener('click', function () {
         banner.hidden = true;
         localStorage.setItem(STORAGE_KEY, CURRENT_VERSION);
       });
 
-      /* ===== 反色光标跟随 ===== */
+      /* ===== Liquid Glass 光标跟随 ===== */
       var follower = document.querySelector('.cursor-follower');
-      // 仅在支持 hover 且具备精确指针的设备上启用
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && follower) {
-        var x = -100, y = -100;
-        follower.style.left = x + 'px';
-        follower.style.top = y + 'px';
+      var precise = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (precise && follower) {
+        var fx = -100, fy = -100;
+        follower.style.left = fx + 'px';
+        follower.style.top  = fy + 'px';
+
+        // requestAnimationFrame 平滑插值跟随（「液态」拖拽感）
+        var tx = fx, ty = fy;
+        var lerp = 0.15;
 
         document.addEventListener('mousemove', function (e) {
-          x = e.clientX;
-          y = e.clientY;
-          follower.style.left = x + 'px';
-          follower.style.top = y + 'px';
+          tx = e.clientX;
+          ty = e.clientY;
         }, { passive: true });
 
-        // 鼠标离开窗口时隐藏，避免残影
-        document.addEventListener('mouseleave', function () {
-          follower.style.opacity = '0';
+        function animate() {
+          fx += (tx - fx) * lerp;
+          fy += (ty - fy) * lerp;
+          follower.style.left = fx + 'px';
+          follower.style.top  = fy + 'px';
+          requestAnimationFrame(animate);
+        }
+        animate();
+
+        document.addEventListener('mouseleave', function () { follower.style.opacity = '0'; });
+        document.addEventListener('mouseenter', function () { follower.style.opacity = '1'; });
+
+        // 悬停交互元素时圆圈放大
+        document.addEventListener('mouseover', function (e) {
+          if (e.target.closest('a, button, label, input, .card-img')) {
+            follower.style.width  = '52px';
+            follower.style.height = '52px';
+          }
         });
-        document.addEventListener('mouseenter', function () {
-          follower.style.opacity = '1';
+        document.addEventListener('mouseout', function (e) {
+          if (e.target.closest('a, button, label, input, .card-img')) {
+            follower.style.width  = '38px';
+            follower.style.height = '38px';
+          }
         });
       } else if (follower) {
         follower.remove();
+        follower = null;
+      }
+
+      /* ===== 液态玻璃质感切换（透明折射 / 磨砂） ===== */
+      var GLASS_KEY = 'donk_glass_mode';
+      var switchEl = document.getElementById('glassSwitch');
+      var glassBtns = switchEl ? switchEl.querySelectorAll('button') : [];
+
+      function setGlassMode(mode) {
+        if (follower) {
+          if (mode === 'frosted') follower.classList.add('frosted');
+          else follower.classList.remove('frosted');
+        }
+        for (var i = 0; i < glassBtns.length; i++) {
+          glassBtns[i].setAttribute('aria-pressed', String(glassBtns[i].getAttribute('data-mode') === mode));
+        }
+        try { localStorage.setItem(GLASS_KEY, mode); } catch (err) {}
+      }
+
+      var savedGlass = 'clear';
+      try { savedGlass = localStorage.getItem(GLASS_KEY) || 'clear'; } catch (err) {}
+      setGlassMode(savedGlass === 'frosted' ? 'frosted' : 'clear');
+
+      for (var g = 0; g < glassBtns.length; g++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            setGlassMode(btn.getAttribute('data-mode'));
+          });
+        })(glassBtns[g]);
+      }
+
+      /* ===== 水波荡漾点击效果 ===== */
+      if (precise) {
+        document.addEventListener('click', function (e) {
+          // 开关自身点击不触发涟漪（避免误判）；lightbox 内部也不触发
+          if (e.target.closest('.lightbox') || e.target.closest('.glass-switch')) return;
+
+          var rings = [
+            { delay: 0,   size: 80,  dur: 0.6 },
+            { delay: 120, size: 130, dur: 0.8 },
+            { delay: 240, size: 180, dur: 1.0 }
+          ];
+
+          rings.forEach(function (cfg) {
+            setTimeout(function () {
+              var ring = document.createElement('div');
+              ring.className = 'ripple-ring';
+              ring.style.left = e.clientX + 'px';
+              ring.style.top  = e.clientY + 'px';
+              ring.style.setProperty('--size', cfg.size + 'px');
+              ring.style.setProperty('--dur',  cfg.dur + 's');
+              ring.style.setProperty('--angle', Math.random() * 360 + 'deg');
+              document.body.appendChild(ring);
+              ring.addEventListener('animationend', function () { ring.remove(); });
+            }, cfg.delay);
+          });
+        });
       }
     })();
   </script>
