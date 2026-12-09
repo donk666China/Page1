@@ -38,7 +38,7 @@
     .card p { font-size: 0.95rem; opacity: 0.85; }
     .card-img { width: 100%; border-radius: 6px; cursor: pointer; display: block; aspect-ratio: 4/3; object-fit: cover; }
 
-    /* ===== 项目一 · 恋爱粉专属主题 ===== */
+    /* ===== 项目一 - 恋爱粉专属主题 ===== */
     .card.love-pink {
       --lp-bg: #FFF0F3; --lp-border: #FFD6E4; --lp-accent: #E89EB8;
       --lp-text: #6B4C5A; --lp-hover: #FFB3C9;
@@ -93,12 +93,15 @@
 
     /* ==========================================================
        iOS 27 Liquid Glass 光标/触点跟随圆圈
-       两种质感：
-         - 透明折射 (默认)：中央主体完全透明，无模糊、无遮罩，
-           仅靠边缘色散折射环 + 极细高光边表现「折射」
-         - 磨砂质感 (.frosted)：轻模糊 + 半透明乳白底 + 内部焦散高光
-           （即上一版观感最佳的方案，替换掉旧颗粒噪点磨砂）
+       两种质感模式:
+         1. 透明折射 (默认) - 中央完全透明, 边缘通过
+            backdrop-filter 径向遮罩渐变实现真实的光线折射畸变:
+            越靠近边缘, 背景内容模糊/增亮/色散越强,
+            模拟凸透镜 Snell 定律: 入射角越大折射越明显
+         2. 磨砂质感 (.frosted) - 整体轻模糊 + 乳白底
        ========================================================== */
+
+    /* SVG 位移滤镜定义 - 用于模拟真实折射偏转 */
     .cursor-follower {
       position: fixed;
       width: 38px; height: 38px;
@@ -111,21 +114,78 @@
                   background 0.4s ease, backdrop-filter 0.4s ease, -webkit-backdrop-filter 0.4s ease,
                   border 0.4s ease, box-shadow 0.4s ease;
 
-      /* 透明折射：中央完全透明，无 blur */
+      /* 中央完全透明 */
       background: transparent;
-      backdrop-filter: saturate(160%) brightness(1.04);
-      -webkit-backdrop-filter: saturate(160%) brightness(1.04);
 
-      /* 仅一层极细折射亮边 + 轻微外投影，模拟玻璃厚度 */
-      border: 1.5px solid rgba(255,255,255,0.55);
+      /* 极细折射亮边 */
+      border: 1.5px solid rgba(255,255,255,0.5);
       box-shadow:
-        inset 0  0.5px 1px rgba(255,255,255,0.75),
+        inset 0  0.5px 1px rgba(255,255,255,0.7),
         inset 0 -0.5px 1px rgba(0,0,0,0.06),
-        0 2px 10px rgba(0,0,0,0.10),
-        0 0 0 0.5px rgba(255,255,255,0.30);
+        0 2px 10px rgba(0,0,0,0.10);
     }
 
-    /* 边缘色散折射（彩虹光晕环）：两种模式都有，透明折射下更突出 */
+    /* === 核心: 折射畸变层 ===
+       使用 backdrop-filter + radial mask 渐变,
+       让边缘产生真实的光学畸变效果:
+       - 中央 0-30%: 遮罩完全透明, 无任何 filter 影响 (全透明)
+       - 过渡 30-70%: 遮罩渐显, blur/contrast/brightness 逐渐增强
+       - 边缘 70-100%: 最强畸变 (模拟凸透镜边缘大角度折射)
+    */
+    .refract-distort {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      /* 关键: 折射畸变 = 渐变模糊 + 对比度提升 + 亮度聚焦 + 饱和度偏移 */
+      backdrop-filter: blur(3px) contrast(1.5) brightness(1.12) saturate(1.8);
+      -webkit-backdrop-filter: blur(3px) contrast(1.5) brightness(1.12) saturate(1.8);
+      /* radial mask: 中央无畸变, 边缘畸变最强 */
+      mask: radial-gradient(circle,
+        transparent 20%,
+        rgba(0,0,0,0.15) 35%,
+        rgba(0,0,0,0.45) 50%,
+        rgba(0,0,0,0.8) 70%,
+        black 90%
+      );
+      -webkit-mask: radial-gradient(circle,
+        transparent 20%,
+        rgba(0,0,0,0.15) 35%,
+        rgba(0,0,0,0.45) 50%,
+        rgba(0,0,0,0.8) 70%,
+        black 90%
+      );
+    }
+
+    /* === 焦散环 (Caustic Ring) ===
+       模拟光线穿过凸透镜后在特定区域汇聚形成的亮环 */
+    .caustic-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      backdrop-filter: brightness(1.25) saturate(2.2);
+      -webkit-backdrop-filter: brightness(1.25) saturate(2.2);
+      /* 只在 55%-78% 半径处显示 -> 形成亮环 */
+      mask: radial-gradient(circle,
+        transparent 50%,
+        black 60%,
+        black 72%,
+        transparent 80%
+      );
+      -webkit-mask: radial-gradient(circle,
+        transparent 50%,
+        black 60%,
+        black 72%,
+        transparent 80%
+      );
+      opacity: 0.5;
+      animation: caustic-pulse 2.5s ease-in-out infinite alternate;
+    }
+    @keyframes caustic-pulse {
+      0%   { opacity: 0.35; }
+      100% { opacity: 0.65; }
+    }
+
+    /* 边缘色散折射 (彩虹光晕环) - 模拟棱镜色散 */
     .cursor-follower::before {
       content: '';
       position: absolute;
@@ -134,35 +194,35 @@
       background: conic-gradient(
         from 0deg,
         transparent 0%,
-        rgba(255, 80, 80, 0.40) 8%,
-        rgba(255, 200, 50, 0.35) 16%,
-        rgba(80, 255, 80, 0.30) 24%,
-        rgba(50, 200, 255, 0.35) 32%,
-        rgba(80, 80, 255, 0.40) 40%,
-        rgba(200, 50, 255, 0.35) 48%,
+        rgba(255, 60, 60, 0.45) 8%,
+        rgba(255, 180, 40, 0.40) 16%,
+        rgba(60, 255, 60, 0.35) 24%,
+        rgba(40, 180, 255, 0.40) 32%,
+        rgba(60, 60, 255, 0.45) 40%,
+        rgba(180, 40, 255, 0.40) 48%,
         transparent 56%
       );
       mask: radial-gradient(circle,
-        transparent 54%, black 60%, black 74%, transparent 80%
+        transparent 56%, black 62%, black 76%, transparent 82%
       );
       -webkit-mask: radial-gradient(circle,
-        transparent 54%, black 60%, black 74%, transparent 80%
+        transparent 56%, black 62%, black 76%, transparent 82%
       );
       animation: refraction-spin 4s linear infinite;
-      opacity: 0.95;
+      opacity: 0.9;
     }
 
-    /* 顶部极小高光点（镜面反射，不遮挡中央主体） */
+    /* 顶部镜面高光 (不遮挡中央) */
     .cursor-follower::after {
       content: '';
       position: absolute;
-      width: 40%; height: 16%;
-      top: 8%; left: 22%;
+      width: 36%; height: 14%;
+      top: 7%; left: 24%;
       border-radius: 50%;
       background: radial-gradient(
         ellipse at center,
-        rgba(255,255,255,0.55) 0%,
-        rgba(255,255,255,0.0) 72%
+        rgba(255,255,255,0.5) 0%,
+        rgba(255,255,255,0.0) 75%
       );
       filter: blur(1px);
       animation: caustic-shift 3s ease-in-out infinite alternate;
@@ -176,7 +236,7 @@
       100% { transform: translate(6%, 12%) scale(1.08); opacity: 0.35; }
     }
 
-    /* 磨砂质感模式（Frosted Matte）：激活 .frosted */
+    /* 磨砂质感模式 (Frosted Matte) */
     .cursor-follower.frosted {
       background: linear-gradient(
         135deg,
@@ -194,16 +254,29 @@
         0 2px 12px rgba(0,0,0,0.12),
         0 0 0 0.5px rgba(255,255,255,0.25);
     }
-    .cursor-follower.frosted::before { opacity: 0.8; }
+    /* 磨砂模式下, 折射畸变层隐藏 (整体已有 blur) */
+    .cursor-follower.frosted .refract-distort,
+    .cursor-follower.frosted .caustic-ring {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .cursor-follower.frosted::before { opacity: 0.7; }
     .cursor-follower.frosted::after {
-      width: 62%; height: 36%;
-      top: 11%; left: 17%;
+      width: 55%; height: 30%;
+      top: 10%; left: 18%;
       background: radial-gradient(
         ellipse at center,
-        rgba(255,255,255,0.72) 0%,
+        rgba(255,255,255,0.65) 0%,
         rgba(255,255,255,0.0) 70%
       );
-      filter: blur(1.6px);
+      filter: blur(1.5px);
+    }
+
+    /* 非磨砂模式下, 畸变层可见 */
+    .cursor-follower:not(.frosted) .refract-distort,
+    .cursor-follower:not(.frosted) .caustic-ring {
+      opacity: 1;
+      transition: opacity 0.4s ease;
     }
 
     /* ===== 液态玻璃质感切换开关 ===== */
@@ -235,7 +308,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .cursor-follower, .cursor-follower::before, .cursor-follower::after {
+      .cursor-follower, .cursor-follower::before, .cursor-follower::after,
+      .refract-distort, .caustic-ring {
         animation: none !important;
         transition: none !important;
       }
@@ -306,7 +380,12 @@
 </head>
 <body>
   <!-- iOS 27 Liquid Glass 光标/触点跟随圆圈 -->
-  <div class="cursor-follower" aria-hidden="true"></div>
+  <div class="cursor-follower" aria-hidden="true">
+    <!-- 折射畸变层: 边缘渐变式扭曲背景内容 -->
+    <div class="refract-distort"></div>
+    <!-- 焦散亮环: 模拟凸透镜聚光效应 -->
+    <div class="caustic-ring"></div>
+  </div>
 
   <!-- 液态玻璃质感切换开关 -->
   <div class="glass-switch" role="group" aria-label="液态玻璃质感切换" id="glassSwitch">
@@ -317,20 +396,20 @@
   <!-- 更新提示横幅 -->
   <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
     <div class="update-banner-inner">
-      <span>🎉 网站已更新至 v1.4.0：全新「透明折射 / 磨砂质感」+ 移动端适配 · <a href="#changelog">查看更新日志</a></span>
+      <span>网站已更新至 v1.4.1: 透明折射改为真实光学畸变 (径向渐变 backdrop-filter + 焦散环) + 移动端适配 - <a href="#changelog">查看更新日志</a></span>
       <button id="dismiss-banner" type="button" aria-label="关闭更新提示">&times;</button>
     </div>
   </div>
 
   <div class="container">
     <header>
-      <h1>Hi, 我是 Donk666China 👋</h1>
+      <h1>Hi, 我是 Donk666China</h1>
       <p class="tagline">开发者 / 创作者 / 终身学习者</p>
     </header>
 
     <section id="about">
       <h2>关于我</h2>
-      <p>热爱用代码解决实际问题，专注于 Web 开发与开源贡献。喜欢把想法变成可运行的产品，也乐于分享学习过程。</p>
+      <p>热爱用代码解决实际问题, 专注于 Web 开发与开源贡献。喜欢把想法变成可运行的产品, 也乐于分享学习过程。</p>
     </section>
 
     <section id="projects">
@@ -338,8 +417,8 @@
       <div class="projects">
 
         <article class="card love-pink">
-          <h3>💖 恩泽美图</h3>
-          <p>点击下方缩略图可查看大图，共 9 张恩泽实拍图。</p>
+          <h3> 恩泽美图</h3>
+          <p>点击下方缩略图可查看大图, 共 9 张恩泽实拍图。</p>
           <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; margin-top:0.75rem;">
             <label for="lb-1"><img src="images/1.jpg" alt="恩泽美图1" class="card-img"></label>
             <input type="checkbox" id="lb-1" hidden>
@@ -380,11 +459,11 @@
         </article>
 
         <article class="card">
-          <h3><a href="#">🎨 项目名称 B</a></h3>
+          <h3><a href="#"> 项目名称 B</a></h3>
           <p>一句话描述这个项目的核心价值与技术亮点。</p>
         </article>
         <article class="card">
-          <h3><a href="#">🛠️ 项目名称 C</a></h3>
+          <h3><a href="#"> 项目名称 C</a></h3>
           <p>一句话描述这个项目的核心价值与技术亮点。</p>
         </article>
       </div>
@@ -401,51 +480,58 @@
 
     <section id="contact">
       <h2>联系我</h2>
-      <p>欢迎通过以下方式与我交流：</p>
+      <p>欢迎通过以下方式与我交流:</p>
       <div class="contact-links">
-        <a href="mailto:3919186575@qq.com">📧 邮箱</a>
-        <a href="https://github.com/donk666China" target="_blank" rel="noopener">🐙 GitHub</a>
+        <a href="mailto:3919186575@qq.com"> 邮箱</a>
+        <a href="https://github.com/donk666China" target="_blank" rel="noopener"> GitHub</a>
       </div>
     </section>
 
     <section id="changelog">
       <h2>更新日志</h2>
+      <h3>[1.4.1] - 2026-12-10</h3>
+      <ul>
+        <li> 重构「透明折射」: 新增径向渐变 backdrop-filter 畸变层, 边缘产生真实的光线折射扭曲效果 (blur + contrast + brightness 渐变)</li>
+        <li> 新增焦散亮环 (Caustic Ring): 模拟凸透镜聚光在 60%-72% 半径处形成的亮环, 带呼吸动画</li>
+        <li> 中央主体仍为全透明 (遮罩 0%-20% 半径内完全无滤镜), 越靠近边缘折射畸变越强</li>
+        <li> 折射层使用 radial-gradient mask 实现连续渐变: 中央无畸变 -> 过渡区轻微扭曲 -> 边缘强畸变</li>
+      </ul>
       <h3>[1.4.0] - 2026-12-10</h3>
       <ul>
-        <li>✨ 重构「透明折射」：中央主体改为完全透明（无模糊、无遮罩），仅保留边缘色散折射环与极细高光边</li>
-        <li>✨ 重定义「磨砂质感」：采用上一版观感最佳的轻模糊 + 乳白底 + 焦散高光方案替换掉旧颗粒噪点磨砂</li>
-        <li>🗑️ 删除旧版磨砂（blur 22px + SVG 颗粒噪点）样式</li>
-        <li>📱 移动端适配：圆圈改为跟随手指触摸，质感开关与涟漪在触屏设备可用，触控目标加大、避让安全区</li>
+        <li> 重构「透明折射」: 中央主体改为完全透明 (无模糊、无遮罩), 仅保留边缘色散折射环与极细高光边</li>
+        <li> 重定义「磨砂质感」: 采用上一版观感最佳的轻模糊 + 乳白底 + 焦散高光方案替换掉旧颗粒噪点磨砂</li>
+        <li> 删除旧版磨砂 (blur 22px + SVG 颗粒噪点) 样式</li>
+        <li>📱 移动端适配: 圆圈改为跟随手指触摸, 质感开关与涟漪在触屏设备可用, 触控目标加大、避让安全区</li>
       </ul>
       <h3>[1.3.1] - 2026-12-10</h3>
       <ul>
-        <li>✨ 新增液态玻璃质感切换开关：「透明折射」/「磨砂质感」</li>
-        <li>✨ 切换选择自动写入 localStorage，刷新后保持上次质感</li>
+        <li> 新增液态玻璃质感切换开关: 「透明折射」/「磨砂质感」</li>
+        <li> 切换选择自动写入 localStorage, 刷新后保持上次质感</li>
         <li>♿ 开关支持键盘操作与 aria-pressed 状态</li>
       </ul>
       <h3>[1.3.0] - 2026-12-10</h3>
       <ul>
-        <li>✨ 光标圆圈升级为 iOS 27 Liquid Glass 液态玻璃风格</li>
-        <li>✨ 边缘折射：conic-gradient 色散彩虹环 + 旋转动画</li>
-        <li>✨ 新增鼠标点击水波荡漾效果（3 圈涟漪 + 色散边缘）</li>
+        <li> 光标圆圈升级为 iOS 27 Liquid Glass 液态玻璃风格</li>
+        <li> 边缘折射: conic-gradient 色散彩虹环 + 旋转动画</li>
+        <li> 新增鼠标点击水波荡漾效果 (3 圈涟漪 + 色散边缘)</li>
       </ul>
       <h3>[1.2.1] - 2026-12-07</h3>
       <ul>
-        <li>✨ 新增反色光标跟随小圆圈（mix-blend-mode: difference）</li>
-        <li>♿ 图片 alt 文案统一为「恩泽美图1～9」</li>
+        <li> 新增反色光标跟随小圆圈 (mix-blend-mode: difference)</li>
+        <li>♿ 图片 alt 文案统一为「恩泽美图1~9」</li>
       </ul>
       <h3>[1.2.0] - 2026-11-21</h3>
       <ul>
-        <li>✨ 恩泽美图新增「恋爱粉」专属主题</li>
-        <li>✨ 恩泽美图集成 9 张图片展示（3×3 网格 + Lightbox）</li>
-        <li>✨ 新增无障碍更新提示横幅</li>
-        <li>🎨 暗色模式全面适配</li>
+        <li> 恩泽美图新增「恋爱粉」专属主题</li>
+        <li> 恩泽美图集成 9 张图片展示 (3x3 网格 + Lightbox)</li>
+        <li> 新增无障碍更新提示横幅</li>
+        <li> 暗色模式全面适配</li>
       </ul>
       <h3>[1.1.0] - 2026-11-21</h3>
       <ul>
-        <li>✨ 完成个人主页基础框架搭建</li>
-        <li>✨ 支持系统级亮色/暗色主题自动切换</li>
-        <li>✨ 响应式布局适配移动端</li>
+        <li> 完成个人主页基础框架搭建</li>
+        <li> 支持系统级亮色/暗色主题自动切换</li>
+        <li> 响应式布局适配移动端</li>
       </ul>
     </section>
 
@@ -457,7 +543,7 @@
   <script>
     (function () {
       /* ===== 更新横幅逻辑 ===== */
-      var CURRENT_VERSION = '1.4.0';
+      var CURRENT_VERSION = '1.4.1';
       var STORAGE_KEY = 'donk_site_version';
       var banner = document.getElementById('update-banner');
       var dismissBtn = document.getElementById('dismiss-banner');
@@ -474,7 +560,7 @@
       var base = isTouch ? 32 : 38;
       var hover = isTouch ? 44 : 52;
 
-      /* ===== 光标 / 触点跟随（统一 rAF 插值） ===== */
+      /* ===== 光标 / 触点跟随 (统一 rAF 插值) ===== */
       if (follower) {
         var fx = -100, fy = -100, tx = -100, ty = -100;
         follower.style.left = fx + 'px';
@@ -524,7 +610,7 @@
         animate();
       }
 
-      /* ===== 液态玻璃质感切换（透明折射 / 磨砂） ===== */
+      /* ===== 液态玻璃质感切换 (透明折射 / 磨砂) ===== */
       var GLASS_KEY = 'donk_glass_mode';
       var switchEl = document.getElementById('glassSwitch');
       var glassBtns = switchEl ? switchEl.querySelectorAll('button') : [];
@@ -552,7 +638,7 @@
         })(glassBtns[g]);
       }
 
-      /* ===== 水波荡漾效果（桌面点击 / 移动端触摸均触发） ===== */
+      /* ===== 水波荡漾效果 (桌面点击 / 移动端触摸均触发) ===== */
       var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function spawnRipples(x, y) {
